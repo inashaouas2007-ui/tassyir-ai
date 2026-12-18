@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TASSYIR AI | تسيير</title>
+<style>
+:root{--d:#0d3b40;--a:#d99a2b;--bg:#f2f5f5;--t:#14262a;--m:#5c7075;--l:#d9e2e3;--g:#18794e;--r:#b3383d}
+*{box-sizing:border-box;margin:0}
+body{font-family:Tahoma,"Segoe UI",sans-serif;background:var(--bg);color:var(--t);line-height:1.6}
+button,.btn{font:inherit;cursor:pointer;border:0;border-radius:8px;padding:8px 13px;background:var(--d);color:#fff;text-decoration:none;display:inline-block}
+.gold{background:var(--a);color:#1d1400}.del{background:var(--r)}
+input,select,textarea{font:inherit;font-size:16px;width:100%;padding:9px;border:1px solid var(--l);border-radius:8px;background:#fff;color:var(--t)}
+label{display:block;font-size:.85rem;color:var(--m);margin-bottom:8px}
+.top{display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--d);color:#fff;padding:10px 14px;position:sticky;top:0;z-index:3}
+.top select{width:auto;padding:4px}
+.brand{font-weight:bold;color:var(--a)}
+aside{position:fixed;top:56px;bottom:0;inset-inline-start:0;width:220px;background:#fff;border-inline-end:1px solid var(--l);padding:10px;overflow:auto;z-index:2}
+aside button{display:block;width:100%;text-align:start;background:none;color:var(--t);margin-bottom:3px}
+aside button.on{background:var(--d);color:#fff}
+main{margin-inline-start:220px;padding:16px}
+#menu{display:none}
+@media(max-width:760px){#menu{display:inline-block}aside{display:none}aside.open{display:block;box-shadow:0 0 0 100vmax #0007}main{margin:0;padding:12px}}
+h2{color:var(--d);margin-bottom:12px}
+.box{background:#fff;border:1px solid var(--l);border-radius:12px;padding:14px;margin-bottom:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:12px}
+.stat{background:#fff;border-radius:12px;padding:12px;border-inline-start:5px solid var(--a)}
+.stat small{display:block;color:var(--m)}.stat b{font-size:1.2rem}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.row input,.row select{flex:1;min-width:130px;width:auto}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{padding:8px;border-bottom:1px solid var(--l);text-align:start;white-space:nowrap}
+.bar{height:11px;border-radius:6px;background:var(--d);min-width:2px}.bar.out{background:var(--a)}
+#modal{position:fixed;inset:0;background:#0008;display:none;overflow:auto;padding:14px;z-index:5}
+#modal form,.auth{background:#fff;border-radius:14px;padding:18px;max-width:440px;margin:16px auto}
+.msg{padding:10px;border-radius:10px;margin-bottom:8px;white-space:pre-wrap;background:#e8f0f0}.msg.me{background:#fbefd9}
+#toast{position:fixed;bottom:16px;left:16px;right:16px;max-width:360px;margin:auto;background:var(--t);color:#fff;padding:10px;border-radius:10px;text-align:center;display:none;z-index:6}
+@media print{.top,aside,.row,.noprint,#toast{display:none!important}main{margin:0}th,td{white-space:normal}}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="modal"></div><div id="toast" role="status"></div>
+<script>
+"use strict";
+// ===== 1. Translations: ar|fr|en =====
+const W={
+dash:"لوحة التحكم|Tableau de bord|Dashboard",employees:"الموظفون|Employés|Employees",tasks:"المهام|Tâches|Tasks",finance:"المالية|Finances|Finance",documents:"الوثائق|Documents|Documents",projects:"المشاريع|Projets|Projects",partners:"العملاء والموردون|Clients et fournisseurs|Clients & suppliers",invoices:"الفواتير|Factures|Invoices",reports:"التقارير|Rapports|Reports",ai:"المساعد الذكي|Assistant IA|AI assistant",settings:"الإعدادات|Paramètres|Settings",users:"المستخدمون|Utilisateurs|Users",
+name:"الاسم|Nom|Name",position:"المنصب|Poste|Position",salary:"الراتب|Salaire|Salary",status:"الحالة|Statut|Status",phone:"الهاتف|Téléphone|Phone",email:"البريد الإلكتروني|E-mail|Email",hired:"تاريخ التوظيف|Date d'embauche|Hire date",title:"العنوان|Titre|Title",assignee:"المسؤول|Responsable|Assignee",priority:"الأولوية|Priorité|Priority",due:"الموعد النهائي|Échéance|Due date",progress:"نسبة الإنجاز %|Avancement %|Progress %",date:"التاريخ|Date|Date",type:"النوع|Type|Type",category:"التصنيف|Catégorie|Category",amount:"المبلغ (دج)|Montant (DA)|Amount (DZD)",note:"ملاحظة|Note|Note",file:"ملف (أقل من 500KB)|Fichier (< 500 Ko)|File (< 500KB)",budget:"الميزانية|Budget|Budget",partner:"المتعامل|Partenaire|Partner",role:"الصلاحية|Rôle|Role",password:"كلمة المرور (6 أحرف على الأقل)|Mot de passe (6 caractères min.)|Password (min. 6 characters)",
+active:"نشط|Actif|Active",leave:"في عطلة|En congé|On leave",stopped:"متوقف|Inactif|Inactive",low:"منخفضة|Basse|Low",mid:"متوسطة|Moyenne|Medium",high:"عالية|Haute|High",income:"إيراد|Recette|Income",expense:"مصروف|Dépense|Expense",client:"عميل|Client|Client",supplier:"مورد|Fournisseur|Supplier",paid:"مدفوعة|Payée|Paid",unpaid:"غير مدفوعة|Impayée|Unpaid",manager:"مدير|Directeur|Manager",employee:"موظف|Employé|Employee",
+add:"إضافة|Ajouter|Add",edit:"تعديل|Modifier|Edit",del:"حذف|Supprimer|Delete",save:"حفظ|Enregistrer|Save",cancel:"إلغاء|Annuler|Cancel",search:"بحث...|Rechercher...|Search...",all:"الكل|Tous|All",empty:"لا توجد بيانات. اضغط «إضافة» للبدء.|Aucune donnée. Appuyez sur « Ajouter ».|No data yet. Tap “Add” to start.",confirm:"تأكيد الحذف؟|Confirmer la suppression ?|Delete this item?",saved:"تم الحفظ|Enregistré|Saved",full:"تعذر الحفظ: مساحة التخزين ممتلئة أو محظورة|Échec : stockage plein ou bloqué|Save failed: storage full or blocked",big:"الملف كبير جداً|Fichier trop volumineux|File too large",
+register:"تسجيل مؤسسة جديدة|Inscrire un établissement|Register an institution",login:"تسجيل الدخول|Connexion|Sign in",logout:"خروج|Déconnexion|Sign out",orgName:"اسم المؤسسة|Nom de l'établissement|Institution name",orgType:"نوع المؤسسة|Type|Institution type",wilaya:"الولاية|Wilaya|Province",director:"اسم المدير|Nom du directeur|Manager name",bad:"بيانات الدخول غير صحيحة|Identifiants incorrects|Wrong credentials",dup:"البريد مستعمل|E-mail déjà utilisé|Email already used",last:"لا يمكن حذف أو تغيير آخر مدير أو حسابك الحالي|Impossible : dernier directeur ou votre compte|Cannot remove the last manager or yourself",
+eco:"مؤسسة اقتصادية|Entreprise économique|Economic company",pub:"إدارة عمومية|Administration publique|Public administration",edu:"مؤسسة تعليمية|Établissement d'enseignement|Educational",health:"مؤسسة صحية|Établissement de santé|Health",sme:"مؤسسة صغيرة أو متوسطة|PME|SME",
+profit:"الربح / الخسارة|Résultat|Profit / loss",remain:"المتبقي من الميزانية|Budget restant|Budget remaining",open:"مهام غير منجزة|Tâches en cours|Open tasks",monthly:"الإيرادات والمصاريف الشهرية|Recettes et dépenses par mois|Monthly income and expenses",taskSt:"حالة المهام|État des tâches|Task status",done:"منجزة|Terminées|Done",late:"متأخرة|En retard|Overdue",
+backup:"تصدير نسخة JSON|Exporter JSON|Export JSON",restore:"استيراد نسخة|Importer|Import backup",badFile:"ملف غير صالح|Fichier invalide|Invalid file",pdf:"طباعة / PDF|Imprimer / PDF|Print / PDF",excel:"تصدير Excel (CSV)|Exporter Excel (CSV)|Export Excel (CSV)",
+ask:"اسأل عن مؤسستك...|Posez votre question...|Ask about your institution...",send:"إرسال|Envoyer|Send",analyze:"تحليل شامل|Analyse complète|Full analysis",local:"وضع محلي: تحليل بقواعد حسابية، وليس ذكاءً اصطناعياً حقيقياً.|Mode local : analyse par règles, pas une vraie IA.|Local mode: rule-based analysis, not real AI.",endpoint:"رابط خادم الذكاء الاصطناعي (اختياري)|URL du serveur IA (facultatif)|AI server URL (optional)",apiErr:"تعذر الاتصال بالخادم، هذا تحليل محلي:|Serveur injoignable, analyse locale :|Server unreachable, local analysis:",
+tLoss:"المصاريف تتجاوز الإيرادات: راجع أكبر بنود الإنفاق.|Les dépenses dépassent les recettes : revoyez les plus gros postes.|Expenses exceed income: review the largest costs.",tGain:"الرصيد غير سالب: خصص جزءاً كاحتياطي.|Solde non négatif : constituez une réserve.|Balance is not negative: set aside a reserve.",tOver:"المصاريف تجاوزت الميزانية.|Le budget est dépassé.|Spending is over budget.",tLate:"مهام متأخرة، أعد توزيعها أو حدد مواعيد جديدة:|Tâches en retard à réaffecter :|Overdue tasks to reassign:",tDue:"فواتير العملاء غير المحصلة:|Créances clients à encaisser :|Uncollected client invoices:",tOwe:"فواتير موردين غير مدفوعة:|Dettes fournisseurs :|Unpaid supplier invoices:",tTop:"أكبر تصنيف للمصاريف:|Premier poste de dépense :|Largest expense category:",tOk:"لم تُكتشف مشاكل أخرى في البيانات المسجلة.|Aucun autre problème détecté.|No other issues found in the recorded data."};
+let lang="ar";try{lang=localStorage.getItem("ty_lang")||"ar"}catch(e){}
+const t=k=>W[k]?W[k].split("|")[{ar:0,fr:1,en:2}[lang]??0]:k;
+// ===== 2. Data layer (replace load/commit with API calls later) =====
+const KEY="tassyir_v1",COLS=["employees","tasks","finance","documents","projects","partners","invoices"];
+let db=null,me=null,page="dash",q="",flt="",chat=[];
+const load=()=>{try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){db=null}};
+function commit(change){const old=JSON.stringify(db);try{change();localStorage.setItem(KEY,JSON.stringify(db));return true}catch(e){db=JSON.parse(old);toast(t("full"));return false}}
+const S={
+employees:[["name"],["position"],["salary","number"],["status","select","active,leave,stopped"],["phone","tel"],["hired","date"]],
+tasks:[["title"],["assignee","ref","employees"],["priority","select","low,mid,high"],["due","date"],["progress","number"]],
+finance:[["date","date"],["type","select","income,expense"],["category"],["amount","number"],["note"]],
+documents:[["title"],["category"],["date","date"],["note"],["file","file"]],
+projects:[["title"],["assignee","ref","employees"],["budget","number"],["due","date"],["progress","number"]],
+partners:[["name"],["type","select","client,supplier"],["phone","tel"],["email","email"]],
+invoices:[["partner","ref","partners"],["date","date"],["amount","number"],["status","select","unpaid,paid"]],
+users:[["name"],["email","email"],["role","select","manager,employee"],["password","password"]]};
+const EMP=["dash","tasks","documents"],PAGES=["dash",...COLS,"reports","ai","users","settings"];
+const boss=()=>me.role==="manager";
+// ===== 3. Helpers =====
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const num=v=>Number(v)||0,sum=(a,k="amount")=>a.reduce((s,x)=>s+num(x[k]),0);
+const money=n=>n.toLocaleString("fr-DZ")+(lang==="ar"?" دج":lang==="fr"?" DA":" DZD");
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+function toast(m){const e=$("#toast");e.textContent=m;e.style.display="block";clearTimeout(e.h);e.h=setTimeout(()=>e.style.display="none",2500)}
+async function hash(p,salt){const s=salt+p;if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return"f"+(h>>>0)}
+const opts=(list,val)=>list.map(([v,l])=>`<option value="${esc(v)}"${v===val?" selected":""}>${esc(l)}</option>`).join("");
+const TYPES=["eco","pub","edu","health","sme"];
+function show(k,x){const f=S[page]?.find(f=>f[0]===k),v=x[k];
+if(k==="file")return v?`<a class="btn" href="${esc(v)}" download="${esc(x.fileName)}">⬇ ${esc(x.fileName)}</a>`:"—";
+if(f&&f[1]==="select")return esc(t(v));
+if(k==="salary"||k==="amount"||k==="budget")return money(num(v));
+if(k==="progress")return num(v)+"%<div class='bar' style='width:"+Math.min(100,num(v))+"px'></div>";
+return esc(v||"—")}
+const langSel=()=>`<select data-act="lang" aria-label="Language">${opts([["ar","العربية"],["fr","Français"],["en","English"]],lang)}</select>`;
+const field=(k,label,type="text",val="",extra="required")=>`<label>${t(label)}<input name="${k}" type="${type}" value="${esc(val)}" ${extra}></label>`;
+// ===== 4. Screens =====
+function render(){
+document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";$("#modal").style.display="none";
+if(!me)return auth();
+if(!boss()&&!EMP.includes(page))page="dash";
+const nav=PAGES.filter(p=>boss()||EMP.includes(p)).map(p=>`<button data-act="go" data-p="${p}" class="${p===page?"on":""}">${t(p)}</button>`).join("");
+$("#app").innerHTML=`<div class="top"><button id="menu" data-act="menu" aria-label="Menu">☰</button><span class="brand">TASSYIR AI</span><span>${langSel()} <button class="gold" data-act="logout">${t("logout")}</button></span></div><aside>${nav}</aside><main><h2>${t(page)}</h2>${view()}</main>`;
+if(S[page])table()}
+function auth(){const reg=!db;$("#app").innerHTML=`<div class="top"><span class="brand">TASSYIR AI | تسيير</span>${langSel()}</div><form class="auth" id="auth"><h2>${t(reg?"register":"login")}</h2>${reg?field("orgName","orgName")+`<label>${t("orgType")}<select name="orgType">${opts(TYPES.map(k=>[k,t(k)]))}</select></label>`+field("wilaya","wilaya")+field("name","director"):""}${field("email","email","email")}${field("password","password","password","",'required minlength="6"')}<button class="gold">${t(reg?"register":"login")}</button> ${reg?`<button type="button" data-act="restore">${t("restore")}</button>`:""}</form>`}
+function stats(){const inc=sum(db.finance.filter(x=>x.type==="income")),out=sum(db.finance.filter(x=>x.type==="expense"));return{inc,out,late:db.tasks.filter(x=>x.due&&x.due<today()&&num(x.progress)<100),done:db.tasks.filter(x=>num(x.progress)>=100).length}}
+const cards=a=>`<div class="stats">${a.map(([k,v])=>`<div class="stat"><small>${t(k)}</small><b>${v}</b></div>`).join("")}</div>`;
+function view(){const s=stats();
+if(page==="dash"){const open=db.tasks.length-s.done;
+const bars=(rows,max)=>rows.map(([l,v,c])=>`<small>${esc(l)}: ${v.toLocaleString()}</small><div class="bar ${c||""}" style="width:${v/(max||1)*100}%"></div>`).join("");
+const chart=`<div class="box"><b>${t("taskSt")}</b><br>${bars([[t("done"),s.done],[t("open"),open],[t("late"),s.late.length,"out"]],db.tasks.length)}</div>`;
+if(!boss())return cards([["tasks",db.tasks.length],["open",open],["documents",db.documents.length]])+chart;
+const m={};db.finance.forEach(x=>{const k=(x.date||"").slice(0,7);m[k]??={income:0,expense:0};m[k][x.type]+=num(x.amount)});
+const keys=Object.keys(m).sort().slice(-6),max=Math.max(1,...keys.flatMap(k=>[m[k].income,m[k].expense]));
+return cards([["employees",db.employees.length],["tasks",db.tasks.length],["income",money(s.inc)],["expense",money(s.out)],["documents",db.documents.length],["projects",db.projects.length]])+`<div class="box"><b>${t("monthly")}</b>${keys.map(k=>`<p>${esc(k)}</p>`+bars([[t("income"),m[k].income],[t("expense"),m[k].expense,"out"]],max)).join("")||`<p>—</p>`}</div>`+chart}
+if(S[page]){const sel=S[page].find(f=>f[1]==="select");
+const head=page==="finance"?cards([["income",money(s.inc)],["expense",money(s.out)],["profit",money(s.inc-s.out)],["budget",money(num(db.org.budget))],["remain",money(num(db.org.budget)-s.out)]]):"";
+return head+`<div class="row"><input id="q" placeholder="${t("search")}" value="${esc(q)}">${sel?`<select data-act="flt">${opts([["",t("all")],...sel[2].split(",").map(v=>[v,t(v)])],flt)}</select>`:""}${boss()||page!=="dash"?`<button class="gold" data-act="form">+ ${t("add")}</button>`:""}</div><div class="box scroll" id="list"></div>`}
+if(page==="reports")return`<div class="row"><button data-act="print">${t("pdf")}</button></div><div class="box"><b>${esc(db.org.orgName)}</b> — ${today()}</div>`+cards([["income",money(s.inc)],["expense",money(s.out)],["profit",money(s.inc-s.out)],["employees",db.employees.length],["done",s.done+" / "+db.tasks.length],["late",s.late.length]])+`<div class="box">${analysis().map(esc).join("<br>")}</div><div class="row">${COLS.map(c=>`<button data-act="csv" data-p="${c}">${t("excel")}: ${t(c)}</button>`).join("")}</div>`;
+if(page==="ai")return`<div class="box"><small>${db.org.endpoint?esc(db.org.endpoint):t("local")}</small></div>${chat.map(c=>`<div class="msg${c.me?" me":""}">${esc(c.text)}</div>`).join("")}<form id="chat" class="row"><input name="q" placeholder="${t("ask")}" required><button class="gold">${t("send")}</button></form><div class="row"><button data-act="analyze">${t("analyze")}</button></div>`;
+const o=db.org;return`<form id="set" class="box">${field("orgName","orgName","text",o.orgName)}<label>${t("orgType")}<select name="orgType">${opts(TYPES.map(k=>[k,t(k)]),o.orgType)}</select></label>${field("wilaya","wilaya","text",o.wilaya)}${field("budget","budget","number",o.budget,'min="0"')}${field("endpoint","endpoint","url",o.endpoint,"")}<button class="gold">${t("save")}</button></form><div class="row"><button data-act="backup">${t("backup")}</button><button data-act="restore">${t("restore")}</button></div>`}
+function table(){const cols=S[page].filter(f=>f[1]!=="password"),sel=S[page].find(f=>f[1]==="select");
+const rows=db[page].filter(x=>(!flt||x[sel[0]]===flt)&&cols.map(f=>f[1]==="select"?t(x[f[0]]):f[1]==="file"?x.fileName:x[f[0]]).join(" ").toLowerCase().includes(q.toLowerCase()));
+$("#list").innerHTML=rows.length?`<table><tr>${cols.map(f=>`<th>${t(f[0])}</th>`).join("")}<th></th></tr>${rows.map(x=>`<tr>${cols.map(f=>`<td>${show(f[0],x)}</td>`).join("")}<td><button data-act="form" data-id="${esc(x.id)}">${t("edit")}</button> ${boss()?`<button class="del" data-act="del" data-id="${esc(x.id)}">${t("del")}</button>`:""}</td></tr>`).join("")}</table>`:`<p>${t("empty")}</p>`}
+function form(id){const x=db[page].find(r=>r.id===id)||{};
+const inputs=S[page].map(([k,type="text",o])=>{
+if(type==="select"||type==="ref"){const list=type==="select"?o.split(",").map(v=>[v,t(v)]):[["","—"],...[...new Set([...db[o].map(r=>r.name),x[k]].filter(Boolean))].map(v=>[v,v])];return`<label>${t(k)}<select name="${k}">${opts(list,x[k])}</select></label>`}
+if(type==="file")return`<label>${t(k)}<input name="file" type="file"></label>`;
+if(type==="password")return field(k,k,type,"",x.id?'minlength="6"':'required minlength="6"');
+const req=["name","title","amount","date","email"].includes(k)?"required":"";
+return field(k,k,type,x[k]??(k==="date"?today():""),req+(type==="number"?` min="0" step="any"${k==="progress"?' max="100"':""}`:""))}).join("");
+$("#modal").innerHTML=`<form id="item" data-id="${esc(x.id||"")}">${inputs}<button class="gold">${t("save")}</button> <button type="button" data-act="close">${t("cancel")}</button></form>`;$("#modal").style.display="block"}
+// ===== 5. Assistant =====
+function analysis(){const s=stats(),r=[],inv=type=>sum(db.invoices.filter(i=>i.status==="unpaid"&&db.partners.find(p=>p.name===i.partner)?.type===type));
+r.push(`${t("income")}: ${money(s.inc)} | ${t("expense")}: ${money(s.out)} | ${t("profit")}: ${money(s.inc-s.out)}`);
+if(db.finance.length)r.push(t(s.out>s.inc?"tLoss":"tGain"));
+if(num(db.org.budget)&&s.out>num(db.org.budget))r.push(t("tOver"));
+const cat={};db.finance.filter(x=>x.type==="expense").forEach(x=>cat[x.category||"—"]=(cat[x.category||"—"]||0)+num(x.amount));
+const top=Object.entries(cat).sort((a,b)=>b[1]-a[1])[0];if(top)r.push(`${t("tTop")} ${top[0]} (${money(top[1])})`);
+if(s.late.length)r.push(t("tLate")+" "+s.late.map(x=>x.title).join("، "));
+if(inv("client"))r.push(t("tDue")+" "+money(inv("client")));
+if(inv("supplier"))r.push(t("tOwe")+" "+money(inv("supplier")));
+if(r.length<3)r.push(t("tOk"));return r}
+function localAnswer(text){const s=text.toLowerCase(),has=r=>r.test(s);
+if(has(/موظف|employ|salar|راتب/))return`${t("employees")}: ${db.employees.length} | ${t("salary")}: ${money(sum(db.employees,"salary"))}`;
+if(has(/مهام|مهمة|متأخر|task|tâche|retard|late/)){const s2=stats();return`${t("tasks")}: ${db.tasks.length} | ${t("done")}: ${s2.done} | ${t("late")}: ${s2.late.length}\n${s2.late.map(x=>x.title+" — "+(x.assignee||"")).join("\n")}`}
+if(has(/مشروع|مشاريع|projet|project/))return db.projects.map(p=>`${p.title}: ${num(p.progress)}%`).join("\n")||t("empty");
+return analysis().join("\n")}
+async function ask(text){chat.push({me:true,text});let a;
+if(db.org.endpoint){try{const res=await fetch(db.org.endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:text,lang,data:{finance:db.finance,tasks:db.tasks,projects:db.projects,invoices:db.invoices}})});if(!res.ok)throw 0;a=(await res.json()).answer;if(!a)throw 0}catch(e){a=t("apiErr")+"\n"+localAnswer(text)}}else a=localAnswer(text);
+chat.push({text:String(a)});if(me&&page==="ai")render()}
+// ===== 6. Export / import =====
+function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function csv(c){const cols=S[c].filter(f=>f[1]!=="file");const cell=v=>{v=String(v??"");if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
+download(c+".csv","\ufeff"+[cols.map(f=>cell(t(f[0]))).join(";"),...db[c].map(x=>cols.map(f=>cell(f[1]==="select"?t(x[f[0]]):x[f[0]])).join(";"))].join("\n"),"text/csv")}
+function restore(){const i=document.createElement("input");i.type="file";i.accept=".json";i.onchange=async()=>{try{const d=JSON.parse(await i.files[0].text());if(!d.org||!Array.isArray(d.users)||!d.users.some(u=>u.role==="manager")||!COLS.every(c=>Array.isArray(d[c])&&d[c].every(x=>x&&(!x.file||String(x.file).startsWith("data:")))))throw 0;localStorage.setItem(KEY,JSON.stringify(d));db=d;me=null;render();toast(t("saved"))}catch(e){toast(t("badFile"))}};i.click()}
+// ===== 7. Events =====
+document.addEventListener("click",e=>{const b=e.target.closest("button[data-act]");if(!b)return;const{act,p,id}=b.dataset;
+if(act==="go"){page=p;q=flt="";render()}
+if(act==="menu")$("aside").classList.toggle("open");
+if(act==="logout"){me=null;chat=[];page="dash";q=flt="";render()}
+if(act==="form")form(id);
+if(act==="close")$("#modal").style.display="none";
+if(act==="del"){const x=db[page].find(r=>r.id===id);
+if(page==="users"&&(x.id===me.id))return toast(t("last"));
+if(confirm(t("confirm"))&&commit(()=>db[page]=db[page].filter(r=>r.id!==id)))render()}
+if(act==="print")window.print();
+if(act==="csv")csv(p);
+if(act==="backup")download("tassyir-backup.json",JSON.stringify(db),"application/json");
+if(act==="restore")restore();
+if(act==="analyze"){chat.push({text:analysis().join("\n")});render()}});
+document.addEventListener("input",e=>{if(e.target.id==="q"){q=e.target.value;table()}});
+document.addEventListener("change",e=>{const a=e.target.dataset.act;if(a==="lang"){lang=e.target.value;try{localStorage.setItem("ty_lang",lang)}catch(x){}render()}if(a==="flt"){flt=e.target.value;table()}});
+document.addEventListener("submit",async e=>{e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f));
+try{
+if(f.id==="auth"){d.email=d.email.trim().toLowerCase();
+if(!db){const salt=uid(),u={id:uid(),name:d.name,email:d.email,role:"manager",salt,password:await hash(d.password,salt)};
+db={org:{orgName:d.orgName,orgType:d.orgType,wilaya:d.wilaya,budget:0,endpoint:""},users:[u]};COLS.forEach(c=>db[c]=[]);
+try{localStorage.setItem(KEY,JSON.stringify(db));me=u}catch(x){db=null;return toast(t("full"))}}
+else{const u=db.users.find(u=>u.email===d.email);if(!u||u.password!==await hash(d.password,u.salt))return toast(t("bad"));me=u}
+return render()}
+if(f.id==="chat")return ask(d.q);
+if(f.id==="set"){if(commit(()=>Object.assign(db.org,d)))toast(t("saved"));return}
+const id=f.dataset.id,old=db[page].find(r=>r.id===id),x={...old,...d,id:id||uid()};
+if(page==="documents"){const file=f.elements.file.files[0];delete x.file;if(old?.file)x.file=old.file;
+if(file){if(file.size>512000)return toast(t("big"));x.file=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(file)});x.fileName=file.name}}
+if(page==="users"){x.email=x.email.trim().toLowerCase();
+if(db.users.some(u=>u.email===x.email&&u.id!==x.id))return toast(t("dup"));
+if(id===me.id&&x.role!=="manager")return toast(t("last"));
+if(d.password){x.salt=uid();x.password=await hash(d.password,x.salt)}else x.password=old.password}
+if(commit(()=>{const i=db[page].findIndex(r=>r.id===x.id);i<0?db[page].push(x):db[page][i]=x})){if(page==="users"&&x.id===me.id)me=x;render();toast(t("saved"))}
+}catch(err){console.error(err);toast(t("full"))}});
+load();render();
+</script>
+</body>
+</html>
